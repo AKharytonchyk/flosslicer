@@ -1,5 +1,23 @@
 # ✦ flosslicer
 
+[![CI](https://github.com/AKharytonchyk/flosslicer/actions/workflows/ci.yml/badge.svg)](https://github.com/AKharytonchyk/flosslicer/actions/workflows/ci.yml)
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache_2.0-blue.svg)](LICENSE)
+![Python 3.12](https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![React 18](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=white)
+![TypeScript 5](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
+![lint: ruff](https://img.shields.io/badge/lint-ruff-261230?logo=ruff&logoColor=D7FF64)
+
+![вышивка гладью](https://img.shields.io/badge/%D0%B2%D1%8B%D1%88%D0%B8%D0%B2%D0%BA%D0%B0-%D0%B3%D0%BB%D0%B0%D0%B4%D1%8C%D1%8E-e11d48)
+![stitches placed by hand: 0](https://img.shields.io/badge/stitches_placed_by_hand-0-2ea44f)
+![ML proposes, math disposes](https://img.shields.io/badge/ML_proposes-math_disposes-8b5cf6)
+![plans: byte-identical](https://img.shields.io/badge/plans-byte--identical-2ea44f)
+![background: left as fabric](https://img.shields.io/badge/background-left_as_fabric-lightgrey)
+![UI: EN | RU](https://img.shields.io/badge/UI-EN_%7C_RU-blue)
+![threads: DMC](https://img.shields.io/badge/threads-DMC-c71b3b)
+![GPU: optional](https://img.shields.io/badge/GPU-optional-success)
+![nozzle: thread width](https://img.shields.io/badge/nozzle-thread_width-ff69b4)
+
 **A slicer for hand embroidery.** It turns a photograph or drawing into a reproducible
 satin-stitch / needle-painting pattern — *вышивка гладью* — the way a 3D slicer turns a
 model into a printable toolpath. You set the finished size and thread, press **Slice**,
