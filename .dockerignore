@@ -1,0 +1,23 @@
+# Keep the build context small and reproducible.
+**/.venv
+**/venv
+**/node_modules
+**/dist
+**/build
+**/__pycache__
+**/*.pyc
+**/*.egg-info
+.git
+.github
+.gitignore
+.claude
+.specify
+.playwright-mcp
+docs
+scripts
+specs
+out
+*.floss
+.floss-cache
+backend/tests
+CLAUDE.md

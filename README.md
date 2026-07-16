@@ -111,6 +111,21 @@ flosslicer capabilities            # detected host tier / device
 cd ../frontend && npm install && npm run dev
 ```
 
+## Docker
+
+A **CPU-only** image (the deterministic classical core — no GPU, no model) is built and
+published to GitHub Container Registry by CI:
+
+```bash
+docker run --rm -p 8000:8000 ghcr.io/akharytonchyk/flosslicer:latest
+# → http://localhost:8000   (UI + API in one container)
+```
+
+Everything runs on CPU inside the container — Apple MPS isn't available to Docker at all,
+and CUDA/ROCm need a GPU host with device passthrough. The optional ML enrich stack is
+deliberately left out of this image to keep it small and portable; the full pattern
+pipeline works without it.
+
 ## Architecture
 
 - **`backend/`** — the `flosslicer` Python library **is the product**: frozen Pydantic

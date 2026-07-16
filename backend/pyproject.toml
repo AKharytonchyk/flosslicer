@@ -49,10 +49,9 @@ dev = [
 flosslicer = "flosslicer.cli:app"
 
 [tool.hatch.build.targets.wheel]
+# Includes everything under the package, incl. the thread catalogs
+# (palettes/*.json) — so a non-editable install (Docker) ships the data too.
 packages = ["src/flosslicer"]
-
-[tool.hatch.build.targets.wheel.force-include]
-"src/flosslicer/palettes/dmc.json" = "flosslicer/palettes/dmc.json"
 
 [tool.pytest.ini_options]
 # Lets `pytest` run from backend/ without an editable install.
