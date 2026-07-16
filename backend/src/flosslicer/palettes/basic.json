@@ -1,0 +1,18 @@
+{
+  "_note": "A small generic catalog, added purely to demonstrate that thread catalogs are DATA (no code change needed to add one). Select with --catalog basic.",
+  "catalog": "basic",
+  "threads": [
+    { "code": "K", "name": "Black", "srgb": [0, 0, 0] },
+    { "code": "W", "name": "White", "srgb": [255, 255, 255] },
+    { "code": "GRY", "name": "Gray", "srgb": [128, 128, 128] },
+    { "code": "RED", "name": "Red", "srgb": [200, 30, 45] },
+    { "code": "ORG", "name": "Orange", "srgb": [235, 130, 30] },
+    { "code": "YEL", "name": "Yellow", "srgb": [245, 210, 70] },
+    { "code": "GRN", "name": "Green", "srgb": [60, 150, 70] },
+    { "code": "TEA", "name": "Teal", "srgb": [40, 160, 160] },
+    { "code": "BLU", "name": "Blue", "srgb": [45, 90, 170] },
+    { "code": "NVY", "name": "Navy", "srgb": [25, 40, 85] },
+    { "code": "PNK", "name": "Pink", "srgb": [240, 150, 175] },
+    { "code": "BRN", "name": "Brown", "srgb": [110, 70, 40] }
+  ]
+}
