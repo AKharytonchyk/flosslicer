@@ -2,46 +2,93 @@ name: CI
 
 on:
   push:
+    branches: [main]
   pull_request:
 
+# Cancel superseded runs on the same ref.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  # The guaranteed baseline: the deterministic classical core must pass with
-  # NO GPU and NO torch installed (the CPU-only mini-PC / N150 tier).
-  backend-cpu-only:
+  # The guaranteed baseline (Constitution Principle III): the deterministic classical
+  # core must lint, test, and run end-to-end with NO GPU and NO torch installed
+  # (the CPU-only mini-PC / N150 tier).
+  backend:
+    name: backend (lint · test · CLI smoke, ML off)
     runs-on: ubuntu-latest
+    env:
+      FLOSSLICER_NO_ML: "1"
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install (deterministic core + dev, NO ml)
+          cache: pip
+          cache-dependency-path: backend/pyproject.toml
+
+      - name: Install (deterministic core + dev, no ml)
         working-directory: backend
         run: |
           python -m pip install --upgrade pip
           pip install -e ".[dev]"
-      - name: Lint & type-check
+
+      - name: Lint (ruff)
         working-directory: backend
-        run: |
-          ruff check .
-          mypy || true   # advisory until stages are fully typed
-      - name: Test (ML off)
+        run: ruff check .
+
+      - name: Type-check (mypy, advisory)
         working-directory: backend
-        env:
-          FLOSSLICER_NO_ML: "1"
-          OMP_NUM_THREADS: "1"
-          OPENBLAS_NUM_THREADS: "1"
+        run: mypy || true
+
+      - name: Test (pytest — per-stage, determinism, property, golden)
+        working-directory: backend
         run: pytest -q
 
+      - name: CLI smoke — end-to-end classical slice produces the deliverables
+        working-directory: backend
+        run: |
+          set -euo pipefail
+          flosslicer slice tests/fixtures/flower.png \
+            --width 100 --height 100 --strands 2 --colors 8 --out /tmp/ci-out
+          for f in plan.json chart.pdf legend.csv simulation.png flat.png; do
+            test -s "/tmp/ci-out/$f" || { echo "missing/empty: $f" >&2; exit 1; }
+          done
+          echo "✓ slice produced plan.json, chart.pdf, legend.csv, simulation.png, flat.png"
+
+      - name: CLI smoke — reproducible (same seed → byte-identical plan)
+        working-directory: backend
+        run: |
+          set -euo pipefail
+          flosslicer --seed 7 slice tests/fixtures/flower.png \
+            --width 100 --height 100 --strands 2 --colors 8 --out /tmp/a
+          flosslicer --seed 7 slice tests/fixtures/flower.png \
+            --width 100 --height 100 --strands 2 --colors 8 --out /tmp/b
+          diff /tmp/a/plan.json /tmp/b/plan.json && echo "✓ byte-identical plan"
+
   frontend:
+    name: frontend (build · typecheck · test)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - name: Install & test
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install
         working-directory: frontend
-        run: |
-          npm ci || npm install
-          npm run build --if-present
-          npm test --if-present
+        run: npm ci
+
+      - name: Build (tsc type-check + vite bundle)
+        working-directory: frontend
+        run: npm run build
+
+      - name: Test (vitest)
+        working-directory: frontend
+        run: npm test
