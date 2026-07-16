@@ -113,8 +113,8 @@ docker run --rm -p 8000:8000 ghcr.io/akharytonchyk/flosslicer:latest
 # → http://localhost:8000   (UI + API in one container)
 ```
 
-Tags: `latest` (from `main`), `sha-<short>` per commit, and `vX.Y.Z` for release tags —
-browse them on the [Packages page][pkg]. Everything runs on CPU inside the container —
+Tags: `latest` (from `main`), `sha-<short>` per commit, and semver `X.Y.Z` for release
+tags (e.g. `0.1.0`) — browse them on the [Packages page][pkg]. Everything runs on CPU inside the container —
 Apple MPS isn't available to Docker at all, and CUDA/ROCm need a GPU host with device
 passthrough. The optional ML enrich stack is deliberately left out to keep the image
 small and portable; the full pattern pipeline works without it.
