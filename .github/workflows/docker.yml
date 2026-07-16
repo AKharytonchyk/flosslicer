@@ -17,21 +17,12 @@ permissions:
 
 jobs:
   image:
-    name: build & publish (ghcr.io, CPU-only)
+    name: build · smoke · publish (ghcr.io, CPU-only)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
 
       - uses: docker/setup-buildx-action@v3
-
-      # Only log in / push on real pushes; PRs just build to verify.
-      - name: Log in to GitHub Container Registry
-        if: github.event_name != 'pull_request'
-        uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Docker tags & labels
         id: meta
@@ -44,22 +35,59 @@ jobs:
             type=semver,pattern={{version}}
             type=sha,format=short
 
-      - name: Build and push
+      # Build once into the local daemon so we can smoke-test the exact bits we ship.
+      - name: Build (load into local docker)
         uses: docker/build-push-action@v6
         with:
           context: .
           file: ./Dockerfile
           platforms: linux/amd64
-          push: ${{ github.event_name != 'pull_request' }}
-          tags: ${{ steps.meta.outputs.tags }}
+          load: true
+          tags: flosslicer:ci
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-      - name: Summary
+      - name: Smoke test — run the container; verify API, served UI, and CLI
         run: |
-          echo "### Image" >> "$GITHUB_STEP_SUMMARY"
-          echo '```' >> "$GITHUB_STEP_SUMMARY"
-          echo "${{ steps.meta.outputs.tags }}" >> "$GITHUB_STEP_SUMMARY"
-          echo '```' >> "$GITHUB_STEP_SUMMARY"
-          echo "Run: \`docker run --rm -p 8000:8000 ghcr.io/akharytonchyk/flosslicer:latest\` → http://localhost:8000" >> "$GITHUB_STEP_SUMMARY"
+          set -euo pipefail
+          docker run -d --name floss -p 8000:8000 flosslicer:ci
+          for i in $(seq 1 30); do
+            curl -fsS http://localhost:8000/api/capabilities >/dev/null 2>&1 && break || sleep 2
+          done
+          echo "capabilities: $(curl -fsS http://localhost:8000/api/capabilities)"
+          curl -fsS http://localhost:8000/api/capabilities | grep -q '"device"'          # API up
+          test "$(curl -fsS -o /dev/null -w '%{http_code}' http://localhost:8000/)" = "200"  # UI served
+          docker run --rm flosslicer:ci flosslicer capabilities                            # CLI works
+          docker rm -f floss
+          echo "✓ image serves API + UI and the CLI runs (CPU-only)"
+
+      - name: Log in to GitHub Container Registry
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish the tested image
+        if: github.event_name != 'pull_request'
+        run: |
+          set -euo pipefail
+          printf '%s\n' "${{ steps.meta.outputs.tags }}" | while read -r tag; do
+            [ -z "$tag" ] && continue
+            docker tag flosslicer:ci "$tag"
+            docker push "$tag"
+            echo "pushed $tag"
+          done
+
+      - name: Summary
+        if: github.event_name != 'pull_request'
+        run: |
+          {
+            echo "### Published (CPU-only)"
+            echo '```'
+            printf '%s\n' "${{ steps.meta.outputs.tags }}"
+            echo '```'
+            echo "\`docker run --rm -p 8000:8000 ghcr.io/akharytonchyk/flosslicer:latest\` → http://localhost:8000"
+          } >> "$GITHUB_STEP_SUMMARY"
